@@ -21,6 +21,22 @@ try{
       await page.selectOption('#character',guide);
       await page.waitForFunction(guide=>document.querySelector('#status')?.textContent?.includes('Native Rive loaded: '+guide),guide,{timeout:30000});
       await page.waitForTimeout(350);
+      await page.uncheck('#auto');
+      await page.locator('details').evaluate(e=>{e.open=true;});
+      const slider=async(name:string,value:number)=>{
+        await page.locator('#prop-'+name).evaluate((el,value)=>{const input=el as HTMLInputElement;input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+        await page.waitForTimeout(150);
+      };
+      for(const name of ['lookX','lookY','headX','headY','blink','mouthOpen','mouthWide','teeth','tongue','breath','speaking']){
+        const input=page.locator('#prop-'+name);
+        const min=Number(await input.getAttribute('min')),max=Number(await input.getAttribute('max'));
+        // Compare stable visual states with the host auto motion disabled.
+        await slider(name,min);const low=await page.locator('#guide').screenshot();
+        await slider(name,max);const high=await page.locator('#guide').screenshot();
+        assert.ok(!low.equals(high),'Native property did not change the canvas: '+name);
+        await slider(name,name==='mouthWide'?.7:name==='mouthOpen'?.5:0);
+      }
+      await page.locator('details').evaluate(e=>{e.open=false;});
       for(let i=0;i<8;i++){await page.selectOption('#mouth',String(i));await page.waitForTimeout(100);}
       for(let i=0;i<13;i++){await page.selectOption('#reaction',String(i));await page.waitForTimeout(250);}
       const canvas=page.locator('#guide');
