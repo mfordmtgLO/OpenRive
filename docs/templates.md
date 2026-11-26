@@ -20,6 +20,9 @@ ask an AI assistant via MCP (`create_project`). Each template is a small lesson 
 | `favorite-star` | Favorite Star | A trigger input with a springy one-shot |
 | `hello-text` | Text & Themes | Text objects, theme colors, Light/Dark switching |
 
+| `questie-pin` | Questie Pin | Independent native mouth, reaction and gaze layers, pointer parallax |
+| `questie-geo` | Questie Geo | Teal variant with the same native controls |
+
 ## Example files
 
 Real-world files made in the Rive editor, from the official

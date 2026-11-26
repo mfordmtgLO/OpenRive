@@ -21,6 +21,8 @@ import { openriveLogo, upstandLogo } from './templates-brand';
 import { isometricHeroStack, heroBotMascot } from './templates-hero';
 import { quantumGyroLoader, cubeMatrixLoader, infinityPulseLoader } from './templates-loaders';
 
+import { questiePin, questieGeo } from './templates-questie';
+
 export interface Font {
   name: string;
   bytes: Uint8Array;
@@ -340,6 +342,8 @@ export const TEMPLATES: Template[] = [
   upstandLogo,
   isometricHeroStack,
   heroBotMascot,
+  questiePin,
+  questieGeo,
   quantumGyroLoader,
   cubeMatrixLoader,
   infinityPulseLoader,
