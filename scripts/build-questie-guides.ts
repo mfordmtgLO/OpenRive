@@ -31,4 +31,5 @@ for(const template of [questiePin,questieGeo]){
 writeFileSync(join(out,'index.html'),readFileSync('questie-preview/index.html'));
 writeFileSync(join(out,'studio.js'),readFileSync('questie-preview/studio.js'));
 writeFileSync(join(out,'guide-contract.js'),readFileSync('questie-preview/guide-contract.js'));
+writeFileSync(join(out,'locked-voice.js'),readFileSync('questie-preview/locked-voice.js'));
 console.log('Preview site generated at '+out);

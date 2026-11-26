@@ -1,11 +1,43 @@
 // Native runtime provided by OpenRive (MIT). No backend or voice API credentials.
 import {limits,defaults,viseme,clamp,sampleCues,validateCues} from './guide-contract.js';
+import {importLockedPack} from './locked-voice.js';
 const $=id=>document.getElementById(id);
 const reactions=['ready','thinking','listening','favorite','pricedrop','newhome','traveling','arrived','achievement','guide','lookout','ponder','speaking'];
 const mouths=['rest','MBP','AI','E','OU','FV','THL','teeth'];
 for(const [id,values] of [['reaction',reactions],['mouth',mouths]])values.forEach((s,i)=>$(id).add(new Option(s,String(i))));
 let player=null,epoch=0,speechEpoch=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0,objectURL=null;
 const audio=$('speech');
+let lockedPack=[],packEpoch=0;
+function lockedOptions(){
+ const character=$('character').value.split('-').at(-1);
+ const items=lockedPack.filter(x=>x.character===character);
+ $('locked-line').replaceChildren(...items.map(x=>new Option(x.id,x.id)));
+ $('locked-play').disabled=!items.length;
+}
+$('locked-files').onchange=async()=>{
+ const token=++packEpoch;stop();lockedPack=[];lockedOptions();$('locked-status').textContent='Verifying original recordings…';
+ try{const pack=await importLockedPack($('locked-files').files);if(token!==packEpoch)return;lockedPack=pack;lockedOptions();$('locked-status').textContent='26/26 original recordings and timing JSON verified. No files uploaded.';}
+ catch(e){if(token===packEpoch)$('locked-status').textContent=e.message;}
+};
+$('locked-play').onclick=async()=>{
+ const character=$('character').value.split('-').at(-1),line=lockedPack.find(x=>x.character===character&&x.id===$('locked-line').value);
+ if(!line||!player)return;
+ stop();const token=++speechEpoch;
+ try{
+  if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(line.file);audio.src=objectURL;
+  audio.playbackRate=1;await audio.play();
+  if(token!==speechEpoch)return;
+  set('emotion',12);target.speaking=1;
+  function tick(){
+   if(token!==speechEpoch)return;
+   if(audio.ended){resetSpeech();return;}
+   Object.assign(target,audio.paused?viseme(0):sampleCues(line.cues,audio.currentTime));target.speaking=audio.paused?0:1;
+   raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+  $('locked-status').textContent=line.text;
+ }catch(e){if(token===speechEpoch){resetSpeech();$('locked-status').textContent=e.message;}}
+};
 const report=s=>$('status').textContent=s;
 const values={...defaults},target={...defaults};
 const set=(k,v)=>{const x=clamp(k,v);if(player&&values[k]!==x)player.setProperty(k,'number',x);values[k]=x;};
@@ -56,7 +88,7 @@ async function load(){
     report('Native Rive loaded: '+selected+' · 13 verified runtime properties');
   }catch(e){if(token===epoch)report('Native preview failed: '+e.message);}
 }
-$('character').onchange=load;
+$('character').onchange=()=>{lockedOptions();load();};
 $('reaction').onchange=()=>{stop();set('emotion',Number($('reaction').value));};
 $('mouth').onchange=()=>{stop();mouth(Number($('mouth').value));if(paused)apply(target);};
 $('pause').textContent=paused?'Resume motion':'Pause motion';
