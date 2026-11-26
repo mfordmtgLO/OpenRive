@@ -70,7 +70,7 @@ function animate(t){
 motionFrame=requestAnimationFrame(animate);
 function stop(){speechEpoch++;window.speechSynthesis?.cancel();audio.pause();cancelAnimationFrame(raf);resetSpeech();}
 async function load(){
-  const token=++epoch;stop();cancelAnimationFrame(motionFrame);player?.dispose();player=null;
+  const token=++epoch;stop();player?.dispose();player=null;
   const selected=$('character').value;
   if(!['questie-pin','questie-geo'].includes(selected))return;
   $('download').href='./'+selected+'/'+selected+'.riv'; report('Loading native Rive…');
@@ -83,7 +83,7 @@ async function load(){
     const names=p.properties().map(x=>x.name);
     if(!Object.keys(limits).every(k=>names.includes(k))||names.length!==13){p.dispose();player=null;throw Error('Native property contract missing');}
     Object.assign(target,defaults,viseme(Number($('mouth').value)));Object.assign(values,defaults);
-    for(const [k,v] of Object.entries(target))player.setProperty(k,'number',v);
+    for(const [k,v] of Object.entries(target)){player.setProperty(k,'number',v);values[k]=v;}
     set('emotion',Number($('reaction').value));for(const k of continuous)$('prop-'+k).value=String(target[k]);
     report('Native Rive loaded: '+selected+' · 13 verified runtime properties');
   }catch(e){if(token===epoch)report('Native preview failed: '+e.message);}
@@ -125,5 +125,5 @@ $('timed').onclick=async()=>{
     raf=requestAnimationFrame(tick);
   }catch(e){if(token===speechEpoch){resetSpeech();report(e.message);}}
 };
-window.addEventListener('pagehide',()=>{++epoch;stop();player?.dispose();player=null;if(objectURL)URL.revokeObjectURL(objectURL);});
+window.addEventListener('pagehide',()=>{++epoch;stop();cancelAnimationFrame(motionFrame);player?.dispose();player=null;if(objectURL)URL.revokeObjectURL(objectURL);});
 load();
